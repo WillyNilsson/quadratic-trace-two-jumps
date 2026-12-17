@@ -1,0 +1,235 @@
+[
+  {
+    "key": "trace",
+    "statement": "The recurrence with initial data 2 and 5 gives the sum of the nth powers of the two indicated real roots.",
+    "quote": "The recurrence in the abstract gives $T_n=\\beta^n+\\gamma^n$.",
+    "dependencies": [],
+    "references": [
+      "TraceSource"
+    ],
+    "background": [
+      "KNO",
+      "FixedQuery"
+    ],
+    "declaration": "FixedQuery.TraceFive.trace_formula",
+    "source": "Extensions/TraceUpper.lean",
+    "line": 24,
+    "source_sha256": "ab89a9de734abdbedf1bd1dc3f8a34caf83b0f2b092b02be8a44a1941bc744eb",
+    "lean_type": "∀ (n : ℕ),\n  ↑(FixedQuery.TraceFive.tr n) = FixedQuery.TraceFive.beta ^ n + FixedQuery.TraceFive.gamma ^ n",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  {
+    "key": "range",
+    "statement": "Membership in the coded predicate means equality to n times the sum of the nth powers of the two roots for some natural number n.",
+    "quote": "P=\\{ W_n=nT_n : n\\ge0\\}",
+    "dependencies": [
+      "trace"
+    ],
+    "references": [
+      "TraceSource"
+    ],
+    "background": [
+      "KNO",
+      "FixedQuery"
+    ],
+    "declaration": "FixedQuery.TraceFive.range_iff",
+    "source": "Extensions/TraceUpper.lean",
+    "line": 34,
+    "source_sha256": "ab89a9de734abdbedf1bd1dc3f8a34caf83b0f2b092b02be8a44a1941bc744eb",
+    "lean_type": "∀ (y : ℕ),\n  FixedQuery.TraceCode.member FixedQuery.TraceFive.sequence y ↔\n    ∃ n, ↑y = ↑n * (FixedQuery.TraceFive.beta ^ n + FixedQuery.TraceFive.gamma ^ n)",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  {
+    "key": "fixed",
+    "statement": "For every fixed formula of every finite arity, the satisfaction predicate in this structure is computable.",
+    "quote": "For every fixed formula, satisfaction in $\\mathcal M$ is computable on all assignments.",
+    "dependencies": [
+      "range"
+    ],
+    "references": [
+      "TraceSource"
+    ],
+    "background": [
+      "KNO",
+      "FixedQuery"
+    ],
+    "declaration": "FixedQuery.TraceFive.every_fixed_trace_query",
+    "source": "Extensions/TraceFive.lean",
+    "line": 129,
+    "source_sha256": "7ac8126edd8df426898148ede257dc88e2692fa812792e828c6ee366707b7f70",
+    "lean_type": "∀ {n : ℕ} (p : FixedQuery.Eliminate.Query Unit Empty (Fin n) Empty),\n  ComputablePred fun x =>\n    FixedQuery.Eliminate.Query.sat (fun x i => ↑(i * FixedQuery.TraceFive.tr i)) Empty.elim\n      (fun a => ↑(x a)) Empty.elim p",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  {
+    "key": "reduction",
+    "statement": "A primitive recursive map sends program codes to closed sentences satisfying a common syntax bound. Satisfaction in every environment is equivalent to the program having infinite halting domain.",
+    "quote": "For the lower bound, \\texttt{Extensions.Descent.inf\\_reduces} gives a primitive recursive map $g$ and a single bound $w$. The map always produces a code satisfying the syntax certificate \\texttt{Extensions.Syntax.Form} with bound $w$ and initial binder depth zero. For every initial environment, that code holds exactly when the designated program has infinitely many halting inputs.",
+    "dependencies": [
+      "range"
+    ],
+    "references": [
+      "TraceSource",
+      "OAI"
+    ],
+    "background": [
+      "KNO",
+      "FixedQuery"
+    ],
+    "declaration": "Extensions.Descent.inf_reduces",
+    "source": "Extensions/Descent.lean",
+    "line": 60,
+    "source_sha256": "c4623abae6afc5aafc564861dda0be0fe79c7b8091fd2c7ff9a55ff683b041b5",
+    "lean_type": "∃ w k,\n  Primrec k ∧\n    (∀ (z : ℕ), Extensions.Syntax.Form w 0 (k z)) ∧\n      ∀ (z x : ℕ),\n        FixedQuery.TraceCode.sat FixedQuery.TraceFive.sequence (k z) x ↔\n          FixedQuery.Runs.InfDomain (FixedQuery.Jump.decodeCode z)",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  {
+    "key": "truth",
+    "statement": "An oracle computes coded truth in the zero environment if and only if it computes the infinite-domain predicate. The lower reduction always asks closed sentences.",
+    "quote": "The complete first-order theory of $\\mathcal M$ has Turing degree $0''$.",
+    "dependencies": [
+      "fixed",
+      "reduction"
+    ],
+    "references": [
+      "TraceSource",
+      "OAI"
+    ],
+    "background": [
+      "KNO",
+      "FixedQuery"
+    ],
+    "declaration": "FixedQuery.TraceFive.truth_degree",
+    "source": "Extensions/Degree.lean",
+    "line": 32,
+    "source_sha256": "a2e82db4be215ebeb49a1e68fc9d1c50607923a4c575b9fc7b10aabee7c43a53",
+    "lean_type": "∀ (O : Set (ℕ →. ℕ)),\n  Nat.RecursiveIn O (FixedQuery.TraceCode.truth FixedQuery.TraceFive.sequence) ↔\n    Nat.RecursiveIn O FixedQuery.Jump.infOracle",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  {
+    "key": "domains",
+    "statement": "An oracle computes truth exactly when it can decide the domain of every partial function recursive in the ordinary halting oracle.",
+    "quote": "Equivalently, an oracle computes truth exactly when it can decide the domain of every partial function recursive in the halting oracle.",
+    "dependencies": [
+      "truth"
+    ],
+    "references": [
+      "TraceSource",
+      "OAI"
+    ],
+    "background": [
+      "KNO",
+      "FixedQuery"
+    ],
+    "declaration": "FixedQuery.TraceFive.truth_domains",
+    "source": "Extensions/Degree.lean",
+    "line": 51,
+    "source_sha256": "a2e82db4be215ebeb49a1e68fc9d1c50607923a4c575b9fc7b10aabee7c43a53",
+    "lean_type": "∀ (O : Set (ℕ →. ℕ)),\n  Nat.RecursiveIn O (FixedQuery.TraceCode.truth FixedQuery.TraceFive.sequence) ↔\n    ∀ (g : ℕ →. ℕ),\n      Nat.RecursiveIn {FixedQuery.Jump.haltOracle} g →\n        Nat.RecursiveIn O fun x => Part.some (if (g x).Dom then 0 else 1)",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  {
+    "key": "compiler",
+    "statement": "An oracle can compile every formula to an ordinary total decision procedure exactly when it computes the infinite-domain predicate.",
+    "quote": "An oracle can uniformly compile formulas into ordinary decision programs if and only if it computes $0''$.",
+    "dependencies": [
+      "truth"
+    ],
+    "references": [
+      "TraceSource",
+      "OAI"
+    ],
+    "background": [
+      "KNO",
+      "FixedQuery"
+    ],
+    "declaration": "FixedQuery.TraceFive.compiler_degree",
+    "source": "Extensions/Degree.lean",
+    "line": 47,
+    "source_sha256": "a2e82db4be215ebeb49a1e68fc9d1c50607923a4c575b9fc7b10aabee7c43a53",
+    "lean_type": "∀ (O : Set (ℕ →. ℕ)),\n  FixedQuery.Jump.Compiles O (FixedQuery.TraceCode.sat FixedQuery.TraceFive.sequence) ↔\n    Nat.RecursiveIn O FixedQuery.Jump.infOracle",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  {
+    "key": "fragment",
+    "statement": "For a fixed w, an oracle computes a partial solver correct on every code satisfying Form w 0 exactly when it computes the infinite-domain predicate. There is no condition on the solver outside that promise.",
+    "quote": "There is a single bound $w$ for which sentence truth still has degree $0''$ on a fragment with no literal constants. Each variable reference is to one of the most recent $w$ binders and every path through the syntax tree meets at most $w$ negations. A solver may act arbitrarily outside this fragment.",
+    "dependencies": [
+      "truth",
+      "reduction"
+    ],
+    "references": [
+      "TraceSource",
+      "OAI"
+    ],
+    "background": [
+      "KNO",
+      "FixedQuery"
+    ],
+    "declaration": "FixedQuery.TraceFive.fragment_degree",
+    "source": "Extensions/Degree.lean",
+    "line": 59,
+    "source_sha256": "a2e82db4be215ebeb49a1e68fc9d1c50607923a4c575b9fc7b10aabee7c43a53",
+    "lean_type": "∃ w,\n  ∀ (O : Set (ℕ →. ℕ)),\n    (∃ h,\n        Nat.RecursiveIn O h ∧\n          ∀ (k : ℕ),\n            Extensions.Syntax.Form w 0 k →\n              h k = FixedQuery.TraceCode.truth FixedQuery.TraceFive.sequence k) ↔\n      Nat.RecursiveIn O FixedQuery.Jump.infOracle",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  {
+    "key": "separation",
+    "statement": "Every formula has an ordinary decision program, and the halting oracle is insufficient both for uniform compilation and for solving the indicated fragment.",
+    "quote": "In particular the ordinary halting oracle cannot compile all formulas or solve the bounded fragment.",
+    "dependencies": [
+      "fixed",
+      "compiler",
+      "fragment"
+    ],
+    "references": [
+      "TraceSource",
+      "OAI"
+    ],
+    "background": [
+      "KNO",
+      "FixedQuery"
+    ],
+    "declaration": "FixedQuery.TraceFive.separation",
+    "source": "Extensions/Degree.lean",
+    "line": 80,
+    "source_sha256": "a2e82db4be215ebeb49a1e68fc9d1c50607923a4c575b9fc7b10aabee7c43a53",
+    "lean_type": "(∀ (k : ℕ),\n    ∃ c, FixedQuery.Compiler.Decides c (FixedQuery.TraceCode.sat FixedQuery.TraceFive.sequence k)) ∧\n  ¬FixedQuery.Jump.Compiles {FixedQuery.Jump.haltOracle}\n        (FixedQuery.TraceCode.sat FixedQuery.TraceFive.sequence) ∧\n    ∃ w,\n      ¬∃ h,\n          Nat.RecursiveIn {FixedQuery.Jump.haltOracle} h ∧\n            ∀ (k : ℕ),\n              Extensions.Syntax.Form w 0 k →\n                h k = FixedQuery.TraceCode.truth FixedQuery.TraceFive.sequence k",
+    "axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  }
+]
